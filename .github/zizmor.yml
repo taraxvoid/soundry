@@ -4,7 +4,7 @@
 # reusable workflows and actions are referenced by version tag. Every other
 # action keeps zizmor's default: pinned to a commit SHA.
 rules:
-  unpinned-uses:
-    config:
-      policies:
-        'taraxvoid/voidflow/*': ref-pin
+    unpinned-uses:
+        config:
+            policies:
+                "taraxvoid/voidflow/*": ref-pin

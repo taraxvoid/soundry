@@ -1,16 +1,13 @@
 {
-    "$schema": "https://biomejs.dev/schemas/2.5.14/schema.json",
+    "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
     "extends": ["@taraxvoid/voidflow/biome"],
-    "formatter": {
+    "files": {
         "includes": [
             "**",
             "!**/bun.lock",
-            "!**/deno.lock",
-            "!**/.husky/",
-            "!public/admin/**"
+            "!.release-please",
+            "!.astro",
+            "!**/*.svg"
         ]
-    },
-    "linter": {
-        "includes": ["**", "!.astro/**", "!public/admin/**", "!public/**/*.svg"]
     }
 }
