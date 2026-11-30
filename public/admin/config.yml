@@ -3,14 +3,14 @@
 # then replace the placeholder UUIDs below.
 
 backend:
-  name: git-gateway
-  repo: taraxvoid/soundry
-  branch: main
-  auth_type: pkce
-  base_url: https://auth.decapbridge.com
-  auth_endpoint: /sites/1833423d-6ad8-4385-bb6f-b5d6f14d4661/pkce
-  auth_token_endpoint: /sites/1833423d-6ad8-4385-bb6f-b5d6f14d4661/token
-  gateway_url: https://gateway.decapbridge.com
+    name: git-gateway
+    repo: taraxvoid/soundry
+    branch: main
+    auth_type: pkce
+    base_url: https://auth.decapbridge.com
+    auth_endpoint: /sites/1833423d-6ad8-4385-bb6f-b5d6f14d4661/pkce
+    auth_token_endpoint: /sites/1833423d-6ad8-4385-bb6f-b5d6f14d4661/token
+    gateway_url: https://gateway.decapbridge.com
 
 publish_mode: editorial_workflow
 logo_url: https://soundryomaha.org/images/logo.png
@@ -21,64 +21,72 @@ site_url: https://soundryomaha.org
 
 # Enable PKCE fields (optional, recommended)
 auth:
-  email_claim: email
+    email_claim: email
 
 # Enable for local testing: bunx decap-server
 local_backend: true
 
 commit_messages:
-  create: 'Create {{collection}} "{{slug}}" - {{author-name}}>'
-  update: 'Update {{collection}} "{{slug}}" - {{author-name}}>'
-  delete: 'Delete {{collection}} "{{slug}}" - {{author-name}}>'
-  uploadMedia: 'Upload "{{path}}" - {{author-name}}>'
-  deleteMedia: 'Delete "{{path}}" - {{author-name}}>'
+    create: 'Create {{collection}} "{{slug}}" - {{author-name}}>'
+    update: 'Update {{collection}} "{{slug}}" - {{author-name}}>'
+    delete: 'Delete {{collection}} "{{slug}}" - {{author-name}}>'
+    uploadMedia: 'Upload "{{path}}" - {{author-name}}>'
+    deleteMedia: 'Delete "{{path}}" - {{author-name}}>'
 
 collections:
-  - name: events
-    label: Events
-    folder: src/content/events
-    create: true
-    delete: true
-    slug: '{{year}}-{{month}}-{{day}}-{{slug}}'
-    extension: yaml
-    format: yaml
-    fields:
-      - { name: title, label: Title, widget: string }
-      - name: date
-        label: Date
-        widget: datetime
-        format: 'YYYY-MM-DD'
-        date_format: 'YYYY-MM-DD'
-        time_format: false
-      - {
-          name: time,
-          label: Start Time,
-          widget: string,
-          pattern: ['^([01][0-9]|2[0-3]):[0-5][0-9]$', 'Use 24h HH:MM format, e.g. 18:00'],
-          hint: '24h format, e.g. 18:00',
-        }
-      - {
-          name: endTime,
-          label: End Time,
-          widget: string,
-          required: false,
-          pattern: ['^([01][0-9]|2[0-3]):[0-5][0-9]$', 'Use 24h HH:MM format, e.g. 19:30'],
-          hint: '24h format, e.g. 19:30 - defaults to 90 min after start if omitted',
-        }
-      - { name: location, label: Location, widget: string }
-      - { name: description, label: Description, widget: text }
-      - {
-          name: price,
-          label: Price,
-          widget: string,
-          required: false,
-          hint: 'Use 0 for free events',
-          default: '0',
-        }
-      - { name: image, label: Event Image, widget: image, required: false }
-      - {
-          name: rsvpLink,
-          label: RSVP / More Info URL,
-          widget: string,
-          required: false,
-        }
+    - name: events
+      label: Events
+      folder: src/content/events
+      create: true
+      delete: true
+      slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+      extension: yaml
+      format: yaml
+      fields:
+          - { name: title, label: Title, widget: string }
+          - name: date
+            label: Date
+            widget: datetime
+            format: "YYYY-MM-DD"
+            date_format: "YYYY-MM-DD"
+            time_format: false
+          - {
+                name: time,
+                label: Start Time,
+                widget: string,
+                pattern:
+                    [
+                        "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                        "Use 24h HH:MM format, e.g. 18:00",
+                    ],
+                hint: "24h format, e.g. 18:00",
+            }
+          - {
+                name: endTime,
+                label: End Time,
+                widget: string,
+                required: false,
+                pattern:
+                    [
+                        "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                        "Use 24h HH:MM format, e.g. 19:30",
+                    ],
+                hint: "24h format, e.g. 19:30 - defaults to 90 min after start if omitted",
+            }
+          - { name: location, label: Location, widget: string }
+          - { name: description, label: Description, widget: text }
+          - {
+                name: price,
+                label: Price,
+                widget: string,
+                required: false,
+                hint: "Use 0 for free events",
+                default: "0",
+            }
+          - { name: image, label: Event Image, widget: image, required: false }
+          - {
+                name: rsvpLink,
+                label: RSVP / More Info URL,
+                widget: string,
+                required: false,
+            }
