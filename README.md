@@ -62,8 +62,6 @@ Accessibility for motion-sensitivity, color, fonts, reduced scrolling, tapping a
 
 This project uses [lefthook](https://lefthook.dev) git hooks (shared config from `taraxvoid/voidflow`) to automatically lint and test on pre-commit and pre-push. `mise install` provides the binary and `bun install` wires the hooks.
 
-Upgrading from the old Husky setup? Run `git config --unset core.hooksPath && lefthook install` once.
-
 You can run lint (via biome) manually
 
 ```
