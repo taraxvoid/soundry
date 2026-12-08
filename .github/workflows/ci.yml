@@ -18,7 +18,7 @@ permissions:
 
 jobs:
     validate:
-        uses: taraxvoid/voidflow/.github/workflows/site-ci.yml@v1.12.0
+        uses: taraxvoid/voidflow/.github/workflows/site-ci.yml@v1.14.0
 
     # Deploys main to prod once Cloudflare is set up: add the cloudflare section
     # to voidflow.config.ts and run `voidflow apply tokens`, which sets the
@@ -45,7 +45,7 @@ jobs:
 
             - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
 
-            - uses: taraxvoid/voidflow/actions/bun-install@v1.12.0
+            - uses: taraxvoid/voidflow/actions/bun-install@v1.14.0
 
             # The deploy action leaves the build to this job (Astro writes the
             # Worker's real config into its build output).
@@ -58,7 +58,7 @@ jobs:
             # binds a D1 database, and `--env prod` below when wrangler has an
             # env.prod block. This job runs Bun; switch it with site-ci's
             # package-manager input.
-            - uses: taraxvoid/voidflow/actions/cloudflare-deploy@v1.12.0
+            - uses: taraxvoid/voidflow/actions/cloudflare-deploy@v1.14.0
               with:
                   env: prod
                   cloudflare-api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
