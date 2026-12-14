@@ -72,6 +72,7 @@
     "author": "Tara <1711810+taraxvoid@users.noreply.github.com>",
     "license": "MIT",
     "overrides": {
+        "adm-zip": "0.6.1",
         "basic-ftp": "6.2.6",
         "@emnapi/runtime": "1.11.3"
     }
