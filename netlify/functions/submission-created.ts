@@ -37,7 +37,9 @@ export const handler = async (event: FunctionEvent) => {
     if (formName !== SIGNUP_FORM) return respond(200, 'Ignored')
 
     // Bots fill the honeypot; pretend success so they do not retry.
-    if (data[SIGNUP_HONEYPOT_FIELD]) return respond(200, 'Ignored')
+    if (new Map(Object.entries(data)).get(SIGNUP_HONEYPOT_FIELD)) {
+        return respond(200, 'Ignored')
+    }
 
     const email = data.email?.trim() ?? ''
     if (!isValidEmail(email)) return respond(400, 'Invalid email address')
