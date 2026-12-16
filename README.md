@@ -35,6 +35,18 @@ The Netlify GitHub app is installed for this repo, which creates a "preview depl
 
 Merges to `main` (protected branch) will deploy the production site.
 
+### Cloudflare (trial on omahasoundry.org)
+
+The same build is also served by a Cloudflare Worker on `omahasoundry.org` (see #105); `soundryomaha.org` stays on Netlify until cutover. CI's `deploy` job runs `wrangler deploy --env prod` on pushes to `main` once the `CLOUDFLARE_ACCOUNT_ID` variable is set. There the email signup posts to the Worker's `/api/signup` (Turnstile, then Buttondown) instead of Netlify Forms.
+
+```sh
+# manual deploy (needs the public Turnstile site key)
+PUBLIC_TURNSTILE_SITE_KEY=<site key> bun run deploy
+
+# roll back a bad deploy
+bunx wrangler rollback --env prod
+```
+
 ### Deploy site Manually
 
 ```

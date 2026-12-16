@@ -1,14 +1,32 @@
 ---
 import EventCalendar from '../components/EventCalendar.astro'
 import Base from '../layouts/Base.astro'
+import {
+    SIGNUP_HONEYPOT_FIELD,
+    SIGNUP_TURNSTILE_ACTION,
+} from '../lib/signup-fields'
+
+// Set only in the Cloudflare deploy build (#105): the signup form then posts
+// to the Worker's /api/signup behind Turnstile. Unset (the Netlify build), it
+// stays a Netlify Forms form.
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY as
+    | string
+    | undefined
+const netlifyForms = !turnstileSiteKey
 ---
 
 <Base>
-  <!-- Hidden static forms for Netlify Forms detection at build time -->
-  <form name="email-signup" data-netlify="true" hidden>
-    <input type="email" name="email" />
-    <input type="text" name="name" />
-  </form>
+  {
+    netlifyForms && (
+      <>
+        <!-- Hidden static form for Netlify Forms detection at build time -->
+        <form name="email-signup" data-netlify="true" hidden>
+          <input type="email" name="email" />
+          <input type="text" name="name" />
+        </form>
+      </>
+    )
+  }
 
   <!-- About / Hero -->
   <section class="section hero-section" id="about">
@@ -27,13 +45,15 @@ import Base from '../layouts/Base.astro'
       <form
         name="email-signup"
         method="POST"
-        data-netlify="true"
-        data-netlify-honeypot="bot-field"
+        action={netlifyForms ? undefined : '/api/signup'}
+        data-netlify={netlifyForms ? 'true' : undefined}
+        data-netlify-honeypot={netlifyForms ? SIGNUP_HONEYPOT_FIELD : undefined}
+        data-endpoint={netlifyForms ? '/' : '/api/signup'}
         class="signup-form"
         id="signup-form"
       >
-        <input type="hidden" name="form-name" value="email-signup" />
-        <input type="hidden" name="bot-field" />
+        {netlifyForms && <input type="hidden" name="form-name" value="email-signup" />}
+        <input type="hidden" name={SIGNUP_HONEYPOT_FIELD} />
 
         <div class="form-group">
           <label for="signup-email">Your E-mail *</label>
@@ -45,6 +65,16 @@ import Base from '../layouts/Base.astro'
             placeholder="your@email.com"
           />
         </div>
+
+        {
+          turnstileSiteKey && (
+            <div
+              class="cf-turnstile"
+              data-sitekey={turnstileSiteKey}
+              data-action={SIGNUP_TURNSTILE_ACTION}
+            />
+          )
+        }
 
         <div id="signup-message" class="signup-message"></div>
 
@@ -103,10 +133,21 @@ import Base from '../layouts/Base.astro'
       </div>
     </div>
   </section>
+  {
+    turnstileSiteKey && (
+      <script
+        is:inline
+        src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+        async
+        defer
+      />
+    )
+  }
 </Base>
 
 <script>
-  // Email signup form with Netlify
+  // Email signup: Netlify Forms (posts to /) or the Cloudflare Worker
+  // (/api/signup), whichever the build picked; see data-endpoint.
   const form = document.getElementById('signup-form') as HTMLFormElement | null
   const submitBtn = document.getElementById('signup-submit') as HTMLButtonElement | null
   const messageDiv = document.getElementById('signup-message')
@@ -122,7 +163,7 @@ import Base from '../layouts/Base.astro'
 
     try {
       const formData = new FormData(form)
-      const response = await fetch('/', {
+      const response = await fetch(form.dataset.endpoint ?? '/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams(formData as unknown as Record<string, string>),
@@ -139,6 +180,8 @@ import Base from '../layouts/Base.astro'
       messageDiv.className = 'signup-message error'
       messageDiv.textContent = '✗ An error occurred. Please try again.'
     } finally {
+      // A Turnstile token is single-use: get a fresh one for a retry.
+      ;(window as { turnstile?: { reset(): void } }).turnstile?.reset()
       submitBtn.disabled = false
       submitBtn.textContent = originalText ?? 'Subscribe'
     }

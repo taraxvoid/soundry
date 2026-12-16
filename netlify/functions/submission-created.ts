@@ -2,9 +2,12 @@
 // Netlify Forms submission (no dashboard webhook needed). Email signups are
 // forwarded to Buttondown; every other form is ignored here.
 // Requires the BUTTONDOWN_API_KEY environment variable.
+// The Cloudflare Worker does the same in src/lib/signup.ts.
+
+import { isValidEmail, subscribe } from '../../src/lib/buttondown'
+import { SIGNUP_HONEYPOT_FIELD } from '../../src/lib/signup-fields'
 
 const SIGNUP_FORM = 'email-signup'
-const BUTTONDOWN_URL = 'https://api.buttondown.com/v1/subscribers'
 
 interface FunctionEvent {
     body: string | null
@@ -34,10 +37,10 @@ export const handler = async (event: FunctionEvent) => {
     if (formName !== SIGNUP_FORM) return respond(200, 'Ignored')
 
     // Bots fill the honeypot; pretend success so they do not retry.
-    if (data['bot-field']) return respond(200, 'Ignored')
+    if (data[SIGNUP_HONEYPOT_FIELD]) return respond(200, 'Ignored')
 
-    const email = data.email?.trim()
-    if (!email?.includes('@')) return respond(400, 'Invalid email address')
+    const email = data.email?.trim() ?? ''
+    if (!isValidEmail(email)) return respond(400, 'Invalid email address')
 
     const apiKey = process.env.BUTTONDOWN_API_KEY
     if (!apiKey) {
@@ -46,29 +49,16 @@ export const handler = async (event: FunctionEvent) => {
     }
 
     try {
-        const response = await fetch(BUTTONDOWN_URL, {
-            method: 'POST',
-            headers: {
-                Authorization: `Token ${apiKey}`,
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                email_address: email,
-                tags: ['website'],
-                metadata: { source: 'soundryomaha.org' },
-            }),
+        const result = await subscribe({
+            email,
+            apiKey,
+            source: 'soundryomaha.org',
         })
-
-        if (response.ok) return respond(200, 'Subscribed')
-
-        const error = await response.json().catch(() => ({}))
-        // Re-submitting an existing address is not a failure.
-        if (error?.code === 'email_already_exists') {
+        if (result === 'subscribed') return respond(200, 'Subscribed')
+        if (result === 'already-subscribed') {
             return respond(200, 'Already subscribed')
         }
-
-        console.error('Buttondown API error:', response.status, error)
-        return respond(response.status < 500 ? 400 : 502, 'Subscribe failed')
+        return respond(400, 'Subscribe failed')
     } catch (error) {
         console.error('Subscription error:', error)
         return respond(502, 'Subscribe failed')

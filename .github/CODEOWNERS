@@ -11,3 +11,6 @@
 /netlify/           @taraxvoid
 /netlify.toml       @taraxvoid
 /CLAUDE.md          @taraxvoid
+/wrangler.jsonc     @taraxvoid
+/.bun-version       @taraxvoid
+/voidflow.config.ts @taraxvoid
