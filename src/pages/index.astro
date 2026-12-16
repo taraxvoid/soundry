@@ -69,7 +69,7 @@ const netlifyForms = !turnstileSiteKey
         {
           turnstileSiteKey && (
             <div
-              class="cf-turnstile"
+              id="signup-turnstile"
               data-sitekey={turnstileSiteKey}
               data-action={SIGNUP_TURNSTILE_ACTION}
             />
@@ -133,16 +133,6 @@ const netlifyForms = !turnstileSiteKey
       </div>
     </div>
   </section>
-  {
-    turnstileSiteKey && (
-      <script
-        is:inline
-        src="https://challenges.cloudflare.com/turnstile/v0/api.js"
-        async
-        defer
-      />
-    )
-  }
 </Base>
 
 <script>
@@ -151,6 +141,34 @@ const netlifyForms = !turnstileSiteKey
   const form = document.getElementById('signup-form') as HTMLFormElement | null
   const submitBtn = document.getElementById('signup-submit') as HTMLButtonElement | null
   const messageDiv = document.getElementById('signup-message')
+
+  // Turnstile (Cloudflare build only): rendered explicitly so this form keeps
+  // its widget ID and can reset exactly that widget after each attempt.
+  type TurnstileApi = {
+    render(container: HTMLElement, options: { sitekey: string; action: string }): string
+    reset(widgetId: string): void
+  }
+  const turnstileWindow = window as Window & { turnstile?: TurnstileApi }
+  const turnstileContainer = document.getElementById('signup-turnstile')
+  let signupWidgetId: string | undefined
+
+  const renderWidget = () => {
+    const { sitekey, action } = turnstileContainer?.dataset ?? {}
+    if (!turnstileContainer || !turnstileWindow.turnstile || !sitekey || !action) return
+    signupWidgetId = turnstileWindow.turnstile.render(turnstileContainer, { sitekey, action })
+  }
+
+  if (turnstileContainer) {
+    if (turnstileWindow.turnstile) {
+      renderWidget()
+    } else {
+      const script = document.createElement('script')
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+      script.async = true
+      script.addEventListener('load', renderWidget, { once: true })
+      document.head.appendChild(script)
+    }
+  }
 
   form?.addEventListener('submit', async (e) => {
     e.preventDefault()
@@ -181,7 +199,7 @@ const netlifyForms = !turnstileSiteKey
       messageDiv.textContent = '✗ An error occurred. Please try again.'
     } finally {
       // A Turnstile token is single-use: get a fresh one for a retry.
-      ;(window as { turnstile?: { reset(): void } }).turnstile?.reset()
+      if (signupWidgetId !== undefined) turnstileWindow.turnstile?.reset(signupWidgetId)
       submitBtn.disabled = false
       submitBtn.textContent = originalText ?? 'Subscribe'
     }
