@@ -158,7 +158,7 @@ test('hides past events and keeps future events visible', async ({ page }) => {
 test('shows the no-events message once every event is in the past', async ({
     page,
 }) => {
-    await page.clock.setFixedTime(new Date('2027-01-01T12:00:00'))
+    await page.clock.setFixedTime(new Date('2099-01-01T12:00:00'))
     await page.goto('/')
 
     const cards = page.locator('#events wa-card[data-event-date]')
