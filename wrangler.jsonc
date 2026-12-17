@@ -20,9 +20,14 @@
     },
     "env": {
         "prod": {
-            // Secrets (set with `bunx wrangler secret put <NAME> --env prod`):
+            // Set with `bunx wrangler secret put <NAME> --env prod`. CI's
+            // deploy (voidflow's require-secrets) fails if any listed here is
+            // missing on the Worker.
             //   BUTTONDOWN_API_KEY: same key as the Netlify site's env var
             //   TURNSTILE_SECRET: the secret of the signup Turnstile widget
+            "secrets": {
+                "required": ["BUTTONDOWN_API_KEY", "TURNSTILE_SECRET"]
+            },
             "vars": {
                 "TURNSTILE_HOSTNAMES": "omahasoundry.org, soundryomaha.org"
             },
