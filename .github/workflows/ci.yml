@@ -61,6 +61,25 @@ jobs:
                       exit 1
                   fi
 
+            # /api/signup answers 500 without these, so a deploy that would
+            # ship a broken signup fails here instead. Keep this list in step
+            # with the secrets listed in wrangler.jsonc's env.prod.
+            - name: Require Worker secrets
+              env:
+                  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+                  CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+                  REQUIRED: BUTTONDOWN_API_KEY TURNSTILE_SECRET
+              run: |
+                  present=$(bunx wrangler secret list --env prod --format json | jq -r '.[].name')
+                  missing=0
+                  for name in $REQUIRED; do
+                      if ! grep -qx "$name" <<<"$present"; then
+                          echo "::error::Worker secret $name is not set on env prod. Set it with: bunx wrangler secret put $name --env prod"
+                          missing=1
+                      fi
+                  done
+                  exit "$missing"
+
             # The deploy action leaves the build to this job.
             - name: Build
               run: bun run build
