@@ -27,7 +27,7 @@
         "github-actionlint": "^1.7.12",
         "npm-run-all2": "^9.0.3",
         "vitest": "^4.1.11",
-        "wrangler": "^4",
+        "wrangler": "^4.173.1",
         "yaml": "^2.9.1",
       },
     },

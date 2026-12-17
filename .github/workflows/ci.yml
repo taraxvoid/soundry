@@ -79,8 +79,7 @@ jobs:
                   cloudflare-api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
                   cloudflare-account-id: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
                   token-fallback: ${{ vars.CF_TOKEN_FALLBACK }}
-                  migrate-d1: "false"
-                  command: deploy
+                  command: deploy --env prod
 
 # Uncomment to upload gitleaks/zizmor results to code scanning (public repos, or private with GitHub Code Security).
 #   sarif:
