@@ -32,6 +32,10 @@ Thumbs.db
 # Netlify
 .netlify
 
+# Cloudflare
+.wrangler/
+.dev.vars*
+
 # Playwright
 playwright-report/
 test-results/

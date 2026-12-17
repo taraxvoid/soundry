@@ -8,6 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 bun run dev            # dev server (Astro, localhost:4321) with hot-reload
 bun run build          # build static site to dist/
 bun run preview        # preview built dist/ locally
+bun run deploy         # build + wrangler deploy --env prod (needs PUBLIC_TURNSTILE_SITE_KEY)
 bun run check          # astro check (type checking)
 
 bun run lint           # check formatting/linting (Biome)
@@ -36,7 +37,7 @@ and re-stages, then runs actionlint, `check` and `test:unit:precommit` (skips
 
 ## Architecture
 
-Static site built with **Astro**, deployed to Netlify. Single layout at `src/layouts/Base.astro`.
+Static site built with **Astro**, deployed to Netlify (`soundryomaha.org`) and, as a trial, to a Cloudflare Worker (`omahasoundry.org`, `wrangler.jsonc`, CI's `deploy` job; see #105). Single layout at `src/layouts/Base.astro`.
 
 ### Pages
 
@@ -58,11 +59,14 @@ Events live as YAML in `src/content/events/`; the Zod schema is in `src/content.
 
 ### Forms
 
-Email signup uses Netlify Forms (`data-netlify="true"`). Hidden static form in `index.astro` for build-time detection.
+The email signup form has two modes, picked at build time by `PUBLIC_TURNSTILE_SITE_KEY`:
 
-`netlify/functions/submission-created.ts` runs after each verified form submission and adds `email-signup` addresses to Buttondown (`BUTTONDOWN_API_KEY` in Netlify env). Double opt-in and the welcome email are configured in Buttondown. Sending domain is `omahasoundry.org`.
+- Unset (the Netlify build): Netlify Forms (`data-netlify="true"`), with a hidden static form in `index.astro` for build-time detection. `netlify/functions/submission-created.ts` runs after each verified submission and adds `email-signup` addresses to Buttondown (`BUTTONDOWN_API_KEY` in Netlify env).
+- Set (the Cloudflare deploy build, from the `TURNSTILE_SITE_KEY` repo variable): a Turnstile widget, posting to the Worker's `POST /api/signup` (`src/worker.ts`, `src/lib/signup.ts`): rate limit, honeypot, Turnstile Siteverify (fails closed), then Buttondown. Worker secrets `BUTTONDOWN_API_KEY` and `TURNSTILE_SECRET`.
+
+Both call Buttondown through `src/lib/buttondown.ts`. Double opt-in and the welcome email are configured in Buttondown. Sending domain is `omahasoundry.org`.
 
 ### Tests
 
-- `test/*.test.ts` - unit tests (vitest): content data, event visibility, iCal, subscribe links, build output
+- `test/*.test.ts` - unit tests (vitest): content data, event visibility, iCal, subscribe links, signup (Worker and Netlify function), build output
 - `test/e2e/` - Playwright e2e (`site.spec.js`) and axe accessibility (`a11y.spec.ts`)

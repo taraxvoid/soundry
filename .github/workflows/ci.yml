@@ -20,10 +20,11 @@ jobs:
     validate:
         uses: taraxvoid/voidflow/.github/workflows/site-ci.yml@v1.15.0
 
-    # Deploys main to prod once Cloudflare is set up: add the cloudflare section
-    # to voidflow.config.ts and run `voidflow apply tokens`, which sets the
-    # CLOUDFLARE_API_TOKEN secret (environment prod) and the CLOUDFLARE_ACCOUNT_ID
-    # variable. Skipped until then. Steps:
+    # Deploys main to the prod Worker (omahasoundry.org trial, #105) once
+    # `voidflow apply tokens` has set the CLOUDFLARE_API_TOKEN secret
+    # (environment prod) and the CLOUDFLARE_ACCOUNT_ID variable. Skipped until
+    # then. soundryomaha.org is still built and served by Netlify's git
+    # integration. Steps:
     # https://github.com/taraxvoid/voidflow/blob/main/docs/init.md#deploys
     deploy:
         name: Deploy [prod]
@@ -47,10 +48,24 @@ jobs:
 
             - uses: taraxvoid/voidflow/actions/bun-install@v1.15.0
 
-            # The deploy action leaves the build to this job (Astro writes the
-            # Worker's real config into its build output).
+            # The site key is public. Setting it switches the signup form from
+            # Netlify Forms to the Worker's /api/signup behind Turnstile.
+            # Without it the build would ship the Netlify Forms variant, whose
+            # POSTs nothing on Cloudflare handles, so every signup would be lost.
+            - name: Require Turnstile site key
+              env:
+                  PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+              run: |
+                  if [ -z "${PUBLIC_TURNSTILE_SITE_KEY}" ]; then
+                      echo "::error::Repository variable TURNSTILE_SITE_KEY is unset or empty; refusing to deploy a signup form that cannot work on Cloudflare."
+                      exit 1
+                  fi
+
+            # The deploy action leaves the build to this job.
             - name: Build
-              run: if jq -e '.scripts.build' package.json >/dev/null; then bun run build; fi
+              run: bun run build
+              env:
+                  PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
 
             # migrate-d1 runs `bun run db:migrate:prod` (a package.json script the
             # repo adds) before the deploy, and needs D1 Write: `d1: true` on prod

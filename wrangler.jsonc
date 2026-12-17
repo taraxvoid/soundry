@@ -1,0 +1,47 @@
+{
+    // Worker serving the Astro build (dist/) plus POST /api/signup.
+    // Deployed from CI on pushes to main by voidflow's cloudflare-deploy
+    // action (`wrangler deploy --env prod`). See
+    // https://github.com/taraxvoid/soundry/issues/105
+    "$schema": "node_modules/wrangler/config-schema.json",
+    "name": "soundry",
+    // Pin the account so a wrangler login on another account can't deploy here.
+    "account_id": "693896a43ae625d7fe802037384cea34",
+    "compatibility_date": "2026-12-01",
+    "main": "src/worker.ts",
+    "assets": {
+        "directory": "./dist",
+        "binding": "ASSETS",
+        // Only /api/* invokes the Worker; static files skip it.
+        "run_worker_first": ["/api/*"],
+        // Serve dist/404.html with a 404 status for unknown paths
+        // (Netlify does this implicitly).
+        "not_found_handling": "404-page"
+    },
+    "env": {
+        "prod": {
+            // Secrets (set with `bunx wrangler secret put <NAME> --env prod`):
+            //   BUTTONDOWN_API_KEY: same key as the Netlify site's env var
+            //   TURNSTILE_SECRET: the secret of the signup Turnstile widget
+            "vars": {
+                "TURNSTILE_HOSTNAMES": "omahasoundry.org, soundryomaha.org"
+            },
+            // Signup flood guard, per client IP. Workers Rate Limiting needs
+            // no provisioning and stores nothing; the period can only be 10
+            // or 60 seconds. namespace_id is any account-unique number.
+            "ratelimits": [
+                {
+                    "name": "SIGNUP_RATE_LIMIT",
+                    "namespace_id": "1001",
+                    "simple": { "limit": 5, "period": 60 }
+                }
+            ],
+            // omahasoundry.org is the trial domain; soundryomaha.org stays on
+            // Netlify and is not routed here until cutover.
+            // To roll back a bad deploy: `wrangler rollback --env prod`.
+            // To release the domain, remove it from the Worker's Domains &
+            // Routes in the dashboard as well as from this list.
+            "routes": [{ "pattern": "omahasoundry.org", "custom_domain": true }]
+        }
+    }
+}
