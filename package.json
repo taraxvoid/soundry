@@ -7,7 +7,6 @@
         "dev": "astro dev",
         "start": "astro dev",
         "stop": "astro dev stop",
-        "commit": "bunx opencommit",
         "build": "astro build",
         "preview": "astro preview",
         "deploy": "test -n \"$PUBLIC_TURNSTILE_SITE_KEY\" || { echo 'Set PUBLIC_TURNSTILE_SITE_KEY to the Turnstile site key (repo variable TURNSTILE_SITE_KEY) first' >&2; exit 1; } && bun run build && wrangler deploy --env prod",
