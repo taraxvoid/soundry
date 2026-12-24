@@ -1,6 +1,4 @@
-// Adds a subscriber to the Buttondown list. Shared by the Netlify
-// `submission-created` function and the Cloudflare Worker's /api/signup, so
-// both hosts subscribe people the same way while the site runs on both.
+// Adds a subscriber to the Buttondown list.
 // Double opt-in and the welcome email are configured in Buttondown.
 
 const BUTTONDOWN_URL = 'https://api.buttondown.com/v1/subscribers'

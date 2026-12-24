@@ -20,11 +20,10 @@ jobs:
     validate:
         uses: taraxvoid/voidflow/.github/workflows/site-ci.yml@v1.17.0
 
-    # Deploys main to the prod Worker (omahasoundry.org trial, #105) once
-    # `voidflow apply tokens` has set the CLOUDFLARE_API_TOKEN secret
+    # Deploys main to the prod Worker (soundryomaha.org and omahasoundry.org)
+    # once `voidflow apply tokens` has set the CLOUDFLARE_API_TOKEN secret
     # (environment prod) and the CLOUDFLARE_ACCOUNT_ID variable. Skipped until
-    # then. soundryomaha.org is still built and served by Netlify's git
-    # integration. Steps:
+    # then. Steps:
     # https://github.com/taraxvoid/voidflow/blob/main/docs/init.md#deploys
     deploy:
         name: Deploy [prod]
@@ -48,10 +47,8 @@ jobs:
 
             - uses: taraxvoid/voidflow/actions/bun-install@v1.17.0
 
-            # The site key is public. Setting it switches the signup form from
-            # Netlify Forms to the Worker's /api/signup behind Turnstile.
-            # Without it the build would ship the Netlify Forms variant, whose
-            # POSTs nothing on Cloudflare handles, so every signup would be lost.
+            # The site key is public. Without it the signup form has no
+            # Turnstile widget, so the Worker would refuse every signup.
             - name: Require Turnstile site key
               env:
                   PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}

@@ -1,5 +1,5 @@
-// POST /api/signup on the Cloudflare Worker: the replacement for Netlify
-// Forms plus netlify/functions/submission-created.ts.
+// POST /api/signup on the Cloudflare Worker: verifies the signup form's
+// submission, then subscribes the address in Buttondown.
 
 import { isValidEmail, subscribe } from './buttondown'
 import {

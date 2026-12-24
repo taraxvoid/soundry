@@ -1,5 +1,3 @@
-[![Netlify Status](https://api.netlify.com/api/v1/badges/044a6266-766e-4756-a05a-4f2d3223e68e/deploy-status)](https://app.netlify.com/projects/omahasoundry/deploys)
-
 # Soundry
 
 Experimental music education by [Stacey Barelos](https://staceybarelos.com/soundry/) in Omaha NE 
@@ -9,7 +7,6 @@ Experimental music education by [Stacey Barelos](https://staceybarelos.com/sound
 - \*nix
 - [Bun](https://bun.sh/) as drop-in Node interpreter replacement, package manager and test runner
 - (optional) [mise](https://mise.jdx.dev/) for node ver wrangling (see `mise.toml`)
-- (optional) [Netlify CLI](https://docs.netlify.com/cli/get-started/) for managing live deployments
 
 ## Stack
 
@@ -29,15 +26,11 @@ bunx playwright install --with-deps
 bun run dev
 ```
 
-### Deploy site via CI
+### Deploy
 
-The Netlify GitHub app is installed for this repo, which creates a "preview deployment" on (non-draft) Pull Requests.
+The site is a Cloudflare Worker (`wrangler.jsonc`) serving the static build at `soundryomaha.org` and `omahasoundry.org`. The email signup posts to the Worker's `/api/signup` (Turnstile, then Buttondown).
 
-Merges to `main` (protected branch) will deploy the production site.
-
-### Cloudflare (trial on omahasoundry.org)
-
-The same build is also served by a Cloudflare Worker on `omahasoundry.org` (see #105); `soundryomaha.org` stays on Netlify until cutover. CI's `deploy` job runs `wrangler deploy --env prod` on pushes to `main` once the `CLOUDFLARE_ACCOUNT_ID` variable is set. There the email signup posts to the Worker's `/api/signup` (Turnstile, then Buttondown) instead of Netlify Forms.
+Merges to `main` (protected branch) deploy production: CI's `deploy` job runs `wrangler deploy --env prod` once the `CLOUDFLARE_ACCOUNT_ID` variable is set.
 
 ```sh
 # manual deploy (needs the public Turnstile site key)
@@ -45,25 +38,6 @@ PUBLIC_TURNSTILE_SITE_KEY=<site key> bun run deploy
 
 # roll back a bad deploy
 bunx wrangler rollback --env prod
-```
-
-### Deploy site Manually
-
-```
-# install netlify CLI globally
-bun install -g netlify-cli
-
-# authenticate
-netlify login
-
-# link repo with Netlify project
-netlify link
-
-# create a test deployment
-netlify deploy
-
-# after validation, deploy production
-netlify deploy --production
 ```
 
 ### Lint and Tests

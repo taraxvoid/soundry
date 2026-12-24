@@ -7,28 +7,15 @@ import {
     SIGNUP_TURNSTILE_ACTION,
 } from '../lib/signup-fields'
 
-// Set only in the Cloudflare deploy build (#105): the signup form then posts
-// to the Worker's /api/signup behind Turnstile. Unset (the Netlify build), it
-// stays a Netlify Forms form.
+// Public Turnstile site key, set by the deploy build (repo variable
+// TURNSTILE_SITE_KEY). Without it there is no widget, and the Worker refuses
+// the signup.
 const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY as
     | string
     | undefined
-const netlifyForms = !turnstileSiteKey
 ---
 
 <Base>
-  {
-    netlifyForms && (
-      <>
-        <!-- Hidden static form for Netlify Forms detection at build time -->
-        <form name="email-signup" data-netlify="true" hidden>
-          <input type="email" name="email" />
-          <input type="text" name="name" />
-        </form>
-      </>
-    )
-  }
-
   <!-- About / Hero -->
   <section class="section hero-section" id="about">
     <div class="section-inner">
@@ -46,14 +33,10 @@ const netlifyForms = !turnstileSiteKey
       <form
         name="email-signup"
         method="POST"
-        action={netlifyForms ? undefined : '/api/signup'}
-        data-netlify={netlifyForms ? 'true' : undefined}
-        data-netlify-honeypot={netlifyForms ? SIGNUP_HONEYPOT_FIELD : undefined}
-        data-endpoint={netlifyForms ? '/' : '/api/signup'}
+        action="/api/signup"
         class="signup-form"
         id="signup-form"
       >
-        {netlifyForms && <input type="hidden" name="form-name" value="email-signup" />}
         <input type="hidden" name={SIGNUP_HONEYPOT_FIELD} />
 
         <div class="form-group">
@@ -137,13 +120,12 @@ const netlifyForms = !turnstileSiteKey
 </Base>
 
 <script>
-  // Email signup: Netlify Forms (posts to /) or the Cloudflare Worker
-  // (/api/signup), whichever the build picked; see data-endpoint.
+  // Email signup: posts to the Worker's /api/signup.
   const form = document.getElementById('signup-form') as HTMLFormElement | null
   const submitBtn = document.getElementById('signup-submit') as HTMLButtonElement | null
   const messageDiv = document.getElementById('signup-message')
 
-  // Turnstile (Cloudflare build only): rendered explicitly so this form keeps
+  // Turnstile: rendered explicitly so this form keeps
   // its widget ID and can reset exactly that widget after each attempt.
   type TurnstileApi = {
     render(container: HTMLElement, options: { sitekey: string; action: string }): string
@@ -182,7 +164,7 @@ const netlifyForms = !turnstileSiteKey
 
     try {
       const formData = new FormData(form)
-      const response = await fetch(form.dataset.endpoint ?? '/', {
+      const response = await fetch('/api/signup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams(formData as unknown as Record<string, string>),
