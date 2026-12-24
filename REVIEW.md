@@ -50,5 +50,5 @@ Domain: `https://soundryomaha.org`
 - [ ] Follow existing piano-key nav color conventions via `keyColorClass`
 - [ ] Use CSS custom properties from `:root` for colors/typography
 - [ ] Avoid adding new font families without discussion
-- [ ] Keep components small and focused; avoid inline styles unless using WebAwesome icons
+- [ ] Keep components small and focused; avoid inline styles
 - [ ] No secrets, keys, or credentials in committed files

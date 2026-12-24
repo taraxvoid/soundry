@@ -57,6 +57,8 @@ Events live as YAML in `src/content/events/`; the Zod schema is in `src/content.
 - `src/components/EventSubscribe.astro` - calendar subscribe links (Google Calendar, webcal)
 - `src/components/Logo.astro` - site logo
 
+Icons are Font Awesome 7 (`@iconify-json/fa7-*`), inlined at build time by `astro-icon`: `<Icon name="fa7-solid:clock" class="icon" aria-hidden="true" />`. The `.icon` class in `theme.css` sizes them from `font-size`.
+
 ### Forms
 
 The email signup form has two modes, picked at build time by `PUBLIC_TURNSTILE_SITE_KEY`:

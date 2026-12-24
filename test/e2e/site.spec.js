@@ -127,7 +127,7 @@ test('events calendar lists upcoming events with calendar links', async ({
         calendar.getByRole('heading', { name: /Upcoming Events/ }),
     ).toBeVisible()
 
-    const cards = calendar.locator('wa-card')
+    const cards = calendar.locator('.event-card')
     await expect(cards.first()).toBeVisible()
 
     const addToCalendar = cards
@@ -141,13 +141,13 @@ test('hides past events and keeps future events visible', async ({ page }) => {
     await page.goto('/')
 
     await expect(
-        page.locator('wa-card[data-event-date="2026-06-16"]'),
+        page.locator('.event-card[data-event-date="2026-06-16"]'),
     ).toHaveAttribute('hidden', '')
     await expect(
-        page.locator('wa-card[data-event-date="2026-06-16"]'),
+        page.locator('.event-card[data-event-date="2026-06-16"]'),
     ).toHaveAttribute('hidden', '')
     await expect(
-        page.locator('wa-card[data-event-date="2026-07-28"]'),
+        page.locator('.event-card[data-event-date="2026-07-28"]'),
     ).not.toHaveAttribute('hidden', '')
     await expect(page.locator('#no-events-message')).toHaveAttribute(
         'hidden',
@@ -161,7 +161,7 @@ test('shows the no-events message once every event is in the past', async ({
     await page.clock.setFixedTime(new Date('2099-01-01T12:00:00'))
     await page.goto('/')
 
-    const cards = page.locator('#events wa-card[data-event-date]')
+    const cards = page.locator('#events .event-card[data-event-date]')
     await expect(cards.first()).toHaveAttribute('hidden', '')
     await expect(cards.last()).toHaveAttribute('hidden', '')
     await expect(page.locator('#no-events-message')).not.toHaveAttribute(
@@ -174,7 +174,7 @@ test('shows all events when every event is in the future', async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-01-01T12:00:00'))
     await page.goto('/')
 
-    const cards = page.locator('#events wa-card[data-event-date]')
+    const cards = page.locator('#events .event-card[data-event-date]')
     await expect(cards.first()).not.toHaveAttribute('hidden', '')
     await expect(cards.last()).not.toHaveAttribute('hidden', '')
     await expect(page.locator('#no-events-message')).toHaveAttribute(

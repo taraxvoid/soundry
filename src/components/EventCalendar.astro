@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content'
+import { Icon } from 'astro-icon/components'
 import EventSubscribe from './EventSubscribe.astro'
 
 const allEvents = await getCollection('events')
@@ -29,7 +30,7 @@ const formatTime = (time: string) => {
 <section class="section events-section" id="events">
   <div class="section-inner">
     <div class="events-header">
-      <h2><wa-icon name="calendar" aria-hidden="true"></wa-icon> Upcoming Events</h2>
+      <h2><Icon name="fa7-solid:calendar" class="icon" aria-hidden="true" /> Upcoming Events</h2>
       <EventSubscribe />
     </div>
 
@@ -41,7 +42,7 @@ const formatTime = (time: string) => {
       sortedEvents.length > 0 && (
         <div class="events-grid" id="events-grid">
           {sortedEvents.map((event) => (
-            <wa-card data-event-date={event.data.date}>
+            <article class="event-card" data-event-date={event.data.date}>
               <div class="flex-card-inner">
                 {event.data.image && (
                   <img
@@ -58,19 +59,19 @@ const formatTime = (time: string) => {
                     {formatDate(event.data.date)}
                   </span>
                   <div class="event-details">
-                    <span><wa-icon name="clock" aria-hidden="true"></wa-icon> {formatTime(event.data.time)}</span>
-                    <span><wa-icon name="location-dot" aria-hidden="true"></wa-icon> {event.data.location}</span>
+                    <span><Icon name="fa7-solid:clock" class="icon" aria-hidden="true" /> {formatTime(event.data.time)}</span>
+                    <span><Icon name="fa7-solid:location-dot" class="icon" aria-hidden="true" /> {event.data.location}</span>
                     {event.data.price !== '0' && (
-                      <span><wa-icon name="dollar-sign" aria-hidden="true"></wa-icon> ${event.data.price}</span>
+                      <span><Icon name="fa7-solid:dollar-sign" class="icon" aria-hidden="true" /> ${event.data.price}</span>
                     )}
-                    {event.data.price === '0' && <span><wa-icon name="dollar-sign" aria-hidden="true"></wa-icon> Free</span>}
+                    {event.data.price === '0' && <span><Icon name="fa7-solid:dollar-sign" class="icon" aria-hidden="true" /> Free</span>}
                   </div>
                   {event.data.description && (
                     <p class="event-description">{event.data.description}</p>
                   )}
                   <div class="event-links">
                     <a href={`/events/${event.id}.ics`}>
-                      <wa-icon name="calendar" aria-hidden="true"></wa-icon> Add to Calendar
+                      <Icon name="fa7-solid:calendar" class="icon" aria-hidden="true" /> Add to Calendar
                     </a>
                     {event.data.rsvpLink && (
                       <a
@@ -84,7 +85,7 @@ const formatTime = (time: string) => {
                   </div>
                 </div>
               </div>
-            </wa-card>
+            </article>
           ))}
         </div>
       )
@@ -130,7 +131,7 @@ const formatTime = (time: string) => {
     object-fit: contain;
     border-radius: 4px;
   }
-  wa-card[hidden] {
+  .event-card[hidden] {
     display: none !important;
   }
 </style>
