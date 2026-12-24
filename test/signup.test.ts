@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from 'vitest'
-import { handler as netlifyHandler } from '../netlify/functions/submission-created'
 import { handleSignup, type SignupEnv } from '../src/lib/signup'
 import worker from '../src/worker'
 
@@ -85,6 +84,17 @@ describe('handleSignup', () => {
         })
         const res = await handleSignup(signupRequest(valid), env, fetchImpl)
         expect(res.status).toBe(200)
+    })
+
+    it('answers 400 when Buttondown refuses the address', async () => {
+        const fetchImpl = fakeFetch({
+            buttondown: Response.json(
+                { code: 'email_invalid' },
+                { status: 400 },
+            ),
+        })
+        const res = await handleSignup(signupRequest(valid), env, fetchImpl)
+        expect(res.status).toBe(400)
     })
 
     it('rejects a GET', async () => {
@@ -206,25 +216,5 @@ describe('worker', () => {
             workerEnv,
         )
         expect(await page.text()).toBe('asset')
-    })
-})
-
-describe('netlify submission-created', () => {
-    const event = (data: Record<string, string>, form = 'email-signup') => ({
-        body: JSON.stringify({ payload: { form_name: form, data } }),
-    })
-
-    it('ignores other forms and filled honeypots', async () => {
-        expect((await netlifyHandler(event({}, 'other'))).statusCode).toBe(200)
-        expect(
-            (await netlifyHandler(event({ email: 'a@b.co', 'bot-field': 'x' })))
-                .statusCode,
-        ).toBe(200)
-    })
-
-    it('rejects an invalid email', async () => {
-        expect(
-            (await netlifyHandler(event({ email: 'nope' }))).statusCode,
-        ).toBe(400)
     })
 })

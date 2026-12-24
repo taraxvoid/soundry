@@ -8,5 +8,5 @@ export const SIGNUP_TURNSTILE_ACTION = 'signup'
 /** Form field carrying the Turnstile token (Turnstile's own default name). */
 export const SIGNUP_TURNSTILE_RESPONSE_FIELD = 'cf-turnstile-response'
 
-/** Honeypot input name, the same one Netlify Forms is told about. */
+/** Honeypot input name. */
 export const SIGNUP_HONEYPOT_FIELD = 'bot-field'

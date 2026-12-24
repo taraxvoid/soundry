@@ -9,7 +9,7 @@ Domain: `https://soundryomaha.org`
 - `src/pages/index.astro` - home: hero, event calendar, email signup, donate, Instagram
 - `src/components/EventCalendar.astro` - upcoming events from content collection
 - `src/components/EventSubscribe.astro` - calendar subscribe links (Google Calendar, webcal)
-- `netlify/functions/submission-created.ts` - forwards `email-signup` submissions to Buttondown
+- `src/worker.ts`, `src/lib/signup.ts` - `POST /api/signup`: Turnstile, then Buttondown
 - `src/content/events/*.yaml` - event data validated by `src/content.config.ts`
 - `src/utils/ical.ts` - `.ics` generation for feed and per-event routes
 - `src/utils/eventVisibility.ts` - hides past events on the home page calendar

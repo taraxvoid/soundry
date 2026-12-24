@@ -14,8 +14,7 @@
         "binding": "ASSETS",
         // Only /api/* invokes the Worker; static files skip it.
         "run_worker_first": ["/api/*"],
-        // Serve dist/404.html with a 404 status for unknown paths
-        // (Netlify does this implicitly).
+        // Serve dist/404.html with a 404 status for unknown paths.
         "not_found_handling": "404-page"
     },
     "env": {
@@ -23,7 +22,7 @@
             // Set with `bunx wrangler secret put <NAME> --env prod`. CI's
             // deploy (voidflow's require-secrets) fails if any listed here is
             // missing on the Worker.
-            //   BUTTONDOWN_API_KEY: same key as the Netlify site's env var
+            //   BUTTONDOWN_API_KEY: a Buttondown key that can write subscribers
             //   TURNSTILE_SECRET: the secret of the signup Turnstile widget
             "secrets": {
                 "required": ["BUTTONDOWN_API_KEY", "TURNSTILE_SECRET"]
@@ -41,12 +40,15 @@
                     "simple": { "limit": 5, "period": 60 }
                 }
             ],
-            // omahasoundry.org is the trial domain; soundryomaha.org stays on
-            // Netlify and is not routed here until cutover.
+            // soundryomaha.org is canonical; omahasoundry.org was the trial domain
+            // and serves the same site.
             // To roll back a bad deploy: `wrangler rollback --env prod`.
             // To release the domain, remove it from the Worker's Domains &
             // Routes in the dashboard as well as from this list.
-            "routes": [{ "pattern": "omahasoundry.org", "custom_domain": true }]
+            "routes": [
+                { "pattern": "soundryomaha.org", "custom_domain": true },
+                { "pattern": "omahasoundry.org", "custom_domain": true }
+            ]
         }
     }
 }

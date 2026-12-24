@@ -37,7 +37,7 @@ and re-stages, then runs actionlint, `check` and `test:unit:precommit` (skips
 
 ## Architecture
 
-Static site built with **Astro**, deployed to Netlify (`soundryomaha.org`) and, as a trial, to a Cloudflare Worker (`omahasoundry.org`, `wrangler.jsonc`, CI's `deploy` job; see #105). Single layout at `src/layouts/Base.astro`.
+Static site built with **Astro**, deployed to a Cloudflare Worker (`soundryomaha.org` and `omahasoundry.org`, `wrangler.jsonc`, CI's `deploy` job). Single layout at `src/layouts/Base.astro`.
 
 ### Pages
 
@@ -64,14 +64,11 @@ Icons are Font Awesome 7 (`@iconify-json/fa7-*`), inlined at build time by `astr
 
 ### Forms
 
-The email signup form has two modes, picked at build time by `PUBLIC_TURNSTILE_SITE_KEY`:
+The email signup form posts to the Worker's `POST /api/signup` (`src/worker.ts`, `src/lib/signup.ts`): rate limit, honeypot, Turnstile Siteverify (fails closed), then Buttondown (`src/lib/buttondown.ts`). The Turnstile widget needs `PUBLIC_TURNSTILE_SITE_KEY` at build time (the deploy sets it from the `TURNSTILE_SITE_KEY` repo variable). Worker secrets: `BUTTONDOWN_API_KEY` and `TURNSTILE_SECRET`.
 
-- Unset (the Netlify build): Netlify Forms (`data-netlify="true"`), with a hidden static form in `index.astro` for build-time detection. `netlify/functions/submission-created.ts` runs after each verified submission and adds `email-signup` addresses to Buttondown (`BUTTONDOWN_API_KEY` in Netlify env).
-- Set (the Cloudflare deploy build, from the `TURNSTILE_SITE_KEY` repo variable): a Turnstile widget, posting to the Worker's `POST /api/signup` (`src/worker.ts`, `src/lib/signup.ts`): rate limit, honeypot, Turnstile Siteverify (fails closed), then Buttondown. Worker secrets `BUTTONDOWN_API_KEY` and `TURNSTILE_SECRET`.
-
-Both call Buttondown through `src/lib/buttondown.ts`. Double opt-in and the welcome email are configured in Buttondown. Sending domain is `omahasoundry.org`.
+Double opt-in and the welcome email are configured in Buttondown. Sending domain is `omahasoundry.org`.
 
 ### Tests
 
-- `test/*.test.ts` - unit tests (vitest): content data, event visibility, iCal, subscribe links, signup (Worker and Netlify function), build output
+- `test/*.test.ts` - unit tests (vitest): content data, event visibility, iCal, subscribe links, signup (Worker), build output
 - `test/e2e/` - Playwright e2e (`site.spec.js`) and axe accessibility (`a11y.spec.ts`)

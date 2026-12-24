@@ -6,7 +6,7 @@ export default {
     kind: 'site',
     cloudflare: {
         account: '693896a43ae625d7fe802037384cea34',
-        // The prod Worker and omahasoundry.org from wrangler.jsonc env.prod.
+        // The prod Worker and its domains from wrangler.jsonc env.prod.
         envs: [{ env: 'prod' }],
     },
 } satisfies VoidflowConfig

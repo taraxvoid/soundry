@@ -29,9 +29,6 @@ docs/superpowers
 .DS_Store
 Thumbs.db
 
-# Netlify
-.netlify
-
 # Cloudflare
 .wrangler/
 .dev.vars*

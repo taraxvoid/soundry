@@ -48,6 +48,12 @@ describe('astro build', () => {
         expect(html).toContain('/events.ics')
     })
 
+    test('the signup form posts to the Worker', () => {
+        const html = readFileSync(join(ROOT, 'dist', 'index.html'), 'utf8')
+        expect(html).toContain('action="/api/signup"')
+        expect(html).not.toContain('data-netlify')
+    })
+
     test('robots.txt and llms.txt reference the real site domain', () => {
         const robots = readFileSync(join(ROOT, 'dist', 'robots.txt'), 'utf8')
         expect(robots).toContain('Sitemap: https://soundryomaha.org/')
