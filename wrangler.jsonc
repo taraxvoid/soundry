@@ -41,12 +41,14 @@
                     "simple": { "limit": 5, "period": 60 }
                 }
             ],
-            // omahasoundry.org is the trial domain; soundryomaha.org stays on
-            // Netlify and is not routed here until cutover.
+            // omahasoundry.org was the trial cloudflare domain for canonical soundryomaha.org
             // To roll back a bad deploy: `wrangler rollback --env prod`.
             // To release the domain, remove it from the Worker's Domains &
             // Routes in the dashboard as well as from this list.
-            "routes": [{ "pattern": "omahasoundry.org", "custom_domain": true }]
+            "routes": [
+                { "pattern": "soundryomaha.org", "custom_domain": true },
+                { "pattern": "omahasoundry.org", "custom_domain": true }
+            ]
         }
     }
 }
