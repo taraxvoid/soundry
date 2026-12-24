@@ -80,6 +80,10 @@ jobs:
                   cloudflare-account-id: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
                   token-fallback: ${{ vars.CF_TOKEN_FALLBACK }}
                   command: deploy --env prod
+                  # Fails before deploying when the Worker lacks a secret in
+                  # wrangler.jsonc's env.prod.secrets.required (/api/signup
+                  # answers 500 without BUTTONDOWN_API_KEY).
+                  require-secrets: true
 
 # Uncomment to upload gitleaks/zizmor results to code scanning (public repos, or private with GitHub Code Security).
 #   sarif:
