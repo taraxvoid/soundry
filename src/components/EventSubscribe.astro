@@ -1,4 +1,6 @@
 ---
+import { Icon } from 'astro-icon/components'
+
 const host = Astro.site?.host ?? 'soundryomaha.org'
 const webcalUrl = `webcal://${host}/events.ics`
 const googleCalendarUrl = `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcalUrl)}`
@@ -12,13 +14,13 @@ const googleCalendarUrl = `https://calendar.google.com/calendar/r?cid=${encodeUR
     class="btn-calendar"
     aria-label="Subscribe to the Soundry events calendar in Google Calendar"
   >
-    <wa-icon family="brands" name="google-plus-g" aria-hidden="true"></wa-icon> Google Cal
+    <Icon name="fa7-brands:google-plus-g" class="icon" aria-hidden="true" /> Google Cal
   </a>
   <a
     href={webcalUrl}
     class="btn-calendar"
     aria-label="Add to Calendar (Apple Calendar and other calendar apps)"
   >
-    <wa-icon name="apple-whole" aria-hidden="true"></wa-icon> Apple Cal
+    <Icon name="fa7-solid:apple-whole" class="icon" aria-hidden="true" /> Apple Cal
   </a>
 </div>

@@ -3,6 +3,7 @@ import '@fontsource/bevan/index.css'
 import '@fontsource/atkinson-hyperlegible/400.css'
 import '@fontsource/atkinson-hyperlegible/700.css'
 import '../styles/theme.css'
+import { Icon } from 'astro-icon/components'
 import Logo from '../components/Logo.astro'
 import { keyColorClass } from '../utils/keyColors'
 
@@ -63,7 +64,7 @@ const navLinks = [
               rel="noopener noreferrer"
               aria-label="Instagram"
               class:list={['nav-key', 'nav-instagram', keyColorClass(navLinks.length)]}
-            ><wa-icon name="instagram" family="brands" style="font-size: 1.25em;"></wa-icon></a>
+            ><Icon name="fa7-brands:instagram" class="icon" aria-hidden="true" /></a>
           </li>
         </ul>
       </div>
@@ -76,19 +77,12 @@ const navLinks = [
     <footer>
       <p>© {year} Soundry. All rights reserved.</p>
       <p>
-        built with <wa-icon
-          name="heart"
-          style="font-size: 0.9rem; color: var(--primary-light); display: inline;"></wa-icon> by <a href="https://rvnflt.com/soundry" target="_blank" rel="noopener noreferrer">RavenFlight (RVNFLT)</a>
+        built with <Icon name="fa7-solid:heart" class="icon footer-heart" aria-hidden="true" /> by <a href="https://rvnflt.com/soundry" target="_blank" rel="noopener noreferrer">RavenFlight (RVNFLT)</a>
       </p>
     </footer>
 
-    <script>
-      import '@awesome.me/webawesome/dist/components/icon/icon.js'
-      import '@awesome.me/webawesome/dist/components/card/card.js'
-    </script>
-
     <button id="backToTop" aria-label="Back to top">
-      <wa-icon name="circle-arrow-up" variant="solid"></wa-icon>
+      <Icon name="fa7-solid:circle-arrow-up" class="icon" aria-hidden="true" />
     </button>
 
     <script>

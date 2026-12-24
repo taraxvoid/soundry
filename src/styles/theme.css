@@ -41,6 +41,17 @@ h3,
     letter-spacing: 0.01em;
 }
 
+/* Font Awesome icons, inlined at build time by astro-icon. Sized by font-size:
+   glyphs are 512 units tall on a 640-unit canvas, so a 1.25em box draws them at
+   1em, and the negative margin keeps that canvas from adding line height. */
+.icon {
+    flex: none;
+    width: 1.25em;
+    height: 1.25em;
+    margin-block: -0.125em;
+    vertical-align: -0.125em;
+}
+
 /* Skip link */
 .skip-link {
     background-color: var(--white);
@@ -82,6 +93,11 @@ footer a {
 }
 footer a:hover {
     color: var(--white);
+}
+
+.footer-heart {
+    font-size: 0.9rem;
+    color: var(--primary-light);
 }
 
 .site-header {
@@ -154,6 +170,9 @@ footer a:hover {
 .nav-instagram {
     font-size: 1.25rem;
     padding: 0 0.45rem;
+}
+.nav-instagram .icon {
+    font-size: 1.25em;
 }
 
 @media (min-width: 768px) {
@@ -254,7 +273,7 @@ main:focus-visible {
     color: #5f5342;
 }
 
-wa-card {
+.event-card {
     display: block;
     background: var(--white);
     color: var(--dark);
@@ -266,7 +285,7 @@ wa-card {
         transform 0.12s ease,
         box-shadow 0.12s ease;
 }
-wa-card:hover {
+.event-card:hover {
     transform: translateY(-4px);
     box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
 }

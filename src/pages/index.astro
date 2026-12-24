@@ -1,4 +1,5 @@
 ---
+import { Icon } from 'astro-icon/components'
 import EventCalendar from '../components/EventCalendar.astro'
 import Base from '../layouts/Base.astro'
 import {
@@ -107,7 +108,7 @@ const netlifyForms = !turnstileSiteKey
               <span class="method-handle">@omahasoundry</span>
             </div>
             <span class="method-icon">
-              <wa-icon name="venmo" family="brands"></wa-icon>
+              <Icon name="fa7-brands:venmo" class="icon" aria-hidden="true" />
             </span>
           </a>
         </div>
@@ -119,7 +120,7 @@ const netlifyForms = !turnstileSiteKey
   <section class="section instagram-section" id="instagram">
     <div class="section-inner">
       <div class="instagram-card">
-        <wa-icon name="instagram" family="brands" class="instagram-icon"></wa-icon>
+        <Icon name="fa7-brands:instagram" class="icon instagram-icon" aria-hidden="true" />
         <h2>@omahasoundry</h2>
         
         <a
