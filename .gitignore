@@ -46,3 +46,6 @@ npm-debug.log*
 # TypeScript
 *.tsbuildinfo
 .unlighthouse/
+
+# cf build output (taraxvoid/voidflow#595)
+.cloudflare/

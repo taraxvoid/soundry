@@ -27,5 +27,5 @@ allow_domains = ["api.github.com"]
 secret = "CF_TOKEN_ADMIN"
 domain = "api.cloudflare.com"
 header = "authorization"
-methods = ["GET", "POST", "PUT", "DELETE"]
+methods = ["GET", "POST", "PUT", "PATCH", "DELETE"]
 paths = ["/client/v4/**"]
