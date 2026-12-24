@@ -42,7 +42,8 @@ Static site built with **Astro**, deployed to Netlify (`soundryomaha.org`) and, 
 ### Pages
 
 - `/` - home page: about/hero, events calendar, email signup, donation, booking
-- `/events` - events listing (static generation from content collection)
+- `/events/<id>/` - shareable permalink for one event, with link-preview (Open Graph) tags; event cards link here and their Share button shares it
+- `/events/<id>.ics` - single-event calendar file
 - `/events.ics` - iCal feed for calendar subscriptions
 - `/llms.txt`, `/robots.txt`, `/404`
 
@@ -54,6 +55,8 @@ Events live as YAML in `src/content/events/`; the Zod schema is in `src/content.
 
 - `src/layouts/Base.astro` - main layout (HTML shell, nav, footer)
 - `src/components/EventCalendar.astro` - upcoming events display
+- `src/components/EventCard.astro` - one event, used by the calendar and the permalink page
+- `src/components/ShareButton.astro` - native share sheet, or copies the link where there is none
 - `src/components/EventSubscribe.astro` - calendar subscribe links (Google Calendar, webcal)
 - `src/components/Logo.astro` - site logo
 

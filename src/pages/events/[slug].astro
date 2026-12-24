@@ -1,0 +1,69 @@
+---
+import type { CollectionEntry } from 'astro:content'
+import { getCollection } from 'astro:content'
+import type { GetStaticPaths } from 'astro'
+import EventCard from '../../components/EventCard.astro'
+import Base from '../../layouts/Base.astro'
+import { formatDate, formatTime } from '../../utils/eventFormat'
+
+// A shareable permalink for one event: /events/<id>/
+export const getStaticPaths: GetStaticPaths = async () => {
+    const events = await getCollection('events')
+    return events.map((event) => ({
+        params: { slug: event.id },
+        props: { event },
+    }))
+}
+
+interface Props {
+    event: CollectionEntry<'events'>
+}
+
+const { event } = Astro.props
+const { title, date, time, location, description, image } = event.data
+---
+
+<Base
+  title={`${title} - Soundry`}
+  description={`${formatDate(date)}, ${formatTime(time)} at ${location}. ${description}`}
+  image={image}
+>
+  <section class="section events-section event-page">
+    <div class="section-inner">
+      <p id="past-event-message" class="past-event" hidden>This event has already happened.</p>
+      <EventCard event={event} standalone />
+      <p><a href="/#events" class="all-events">See upcoming events</a></p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { isEventPast, todayInOmaha } from '../../utils/eventVisibility'
+
+  const date = document.querySelector('[data-event-date]')?.getAttribute('data-event-date')
+  if (date && isEventPast(date, todayInOmaha())) {
+    document.getElementById('past-event-message')?.removeAttribute('hidden')
+  }
+</script>
+
+<style>
+  /* Stretch the section's background over a short page */
+  :global(main:has(.event-page)) {
+    display: grid;
+  }
+  .event-page {
+    min-width: 0;
+  }
+  .section-inner {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 40rem;
+  }
+  .past-event {
+    margin: 0 0 1rem;
+    font-weight: 700;
+  }
+  .all-events {
+    color: var(--primary-dark);
+  }
+</style>

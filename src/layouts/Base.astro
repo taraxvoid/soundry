@@ -10,19 +10,28 @@ import { keyColorClass } from '../utils/keyColors'
 interface Props {
     title?: string
     description?: string
+    // Link-preview image; the site icon when missing or empty
+    image?: string
 }
 
 const {
     title = "Soundry - Omaha's Experimental Music Education Workshops",
     description = 'Soundry activates the Omaha experimental music scene via workshops, performances, and DIY instruments.',
+    image,
 } = Astro.props
+
+// Link previews need absolute URLs; Astro.site is the primary domain
+const pageUrl = new URL(Astro.url.pathname, Astro.site)
+const imageUrl = new URL(image || '/android-chrome-512x512.png', Astro.site)
 
 const year = new Date().getFullYear()
 
+// Nav targets are sections of the home page; other pages link back to them
+const base = Astro.url.pathname === '/' ? '' : '/'
 const navLinks = [
-    { href: '#events', label: 'Events' },
-    { href: '#signup', label: 'Signup' },
-    { href: '#donate', label: 'Donate' },
+    { href: `${base}#events`, label: 'Events' },
+    { href: `${base}#signup`, label: 'Signup' },
+    { href: `${base}#donate`, label: 'Donate' },
 ]
 ---
 
@@ -33,6 +42,13 @@ const navLinks = [
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Soundry" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:image" content={imageUrl} />
+    <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
     <link rel="alternate" type="text/calendar" href="/events.ics" title="Soundry Events" />
     <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
 

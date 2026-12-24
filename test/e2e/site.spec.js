@@ -204,3 +204,64 @@ test('events.ics feed returns a valid calendar', async ({ request }) => {
     expect(body).toContain('BEGIN:VCALENDAR')
     expect(body).toContain('END:VCALENDAR')
 })
+
+test('share button copies the event permalink when there is no share sheet', async ({
+    page,
+}) => {
+    await page.addInitScript(() => {
+        Object.defineProperty(navigator, 'share', { value: undefined })
+        window.__copied = []
+        Object.defineProperty(navigator, 'clipboard', {
+            value: { writeText: async (text) => window.__copied.push(text) },
+        })
+    })
+    await page.clock.setFixedTime(new Date('2026-01-01T12:00:00'))
+    await page.goto('/')
+    const card = page.locator('#events .event-card').first()
+    const permalink = await card.locator('h3 a').getAttribute('href')
+    expect(permalink).toMatch(/^\/events\/[^/]+\/$/)
+
+    const share = card.locator('button[data-share-path]')
+    await expect(share).toHaveText(/Share/)
+    await share.click()
+    await expect(share).toHaveText(/Link copied/)
+    await expect(card.getByRole('status')).toHaveText('Link copied')
+    const copied = await page.evaluate(() => window.__copied)
+    expect(copied).toEqual([new URL(permalink, page.url()).href])
+})
+
+test('event permalink page shows the event with link previews', async ({
+    page,
+}) => {
+    await page.clock.setFixedTime(new Date('2027-01-01T12:00:00'))
+    const response = await page.goto(
+        '/events/2027-01-08-gameboy-loops-soundry/',
+    )
+    expect(response.status()).toBe(200)
+    await expect(page.locator('h1')).toHaveText('Gameboy Loops @ Soundry')
+    await expect(page.locator('.event-card')).toHaveCount(1)
+    await expect(page.locator('#past-event-message')).toBeHidden()
+    await expect(
+        page.getByRole('link', { name: /Add to Calendar/ }),
+    ).toHaveAttribute('href', '/events/2027-01-08-gameboy-loops-soundry.ics')
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+        'content',
+        'https://soundryomaha.org/events/2027-01-08-gameboy-loops-soundry/',
+    )
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+        'content',
+        'https://soundryomaha.org/images/uploads/gameboynight.jpg',
+    )
+    await expect(
+        page.locator('.nav-links').getByRole('link', { name: 'Events' }),
+    ).toHaveAttribute('href', '/#events')
+})
+
+test('event permalink page still shows a past event, marked as past', async ({
+    page,
+}) => {
+    await page.clock.setFixedTime(new Date('2030-01-01T12:00:00'))
+    await page.goto('/events/2027-01-08-gameboy-loops-soundry/')
+    await expect(page.locator('.event-card')).toBeVisible()
+    await expect(page.locator('#past-event-message')).toBeVisible()
+})

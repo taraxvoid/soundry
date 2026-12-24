@@ -274,7 +274,6 @@ main:focus-visible {
 }
 
 .event-card {
-    display: block;
     background: var(--white);
     color: var(--dark);
     border: 2px solid var(--primary-dark);
@@ -328,29 +327,37 @@ main:focus-visible {
     flex-wrap: wrap;
     gap: 0.5rem;
     align-items: center;
+    align-self: stretch;
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--light-cream);
 }
 
-.event-links a {
+.event-links :is(a, button) {
     display: inline-flex;
     align-items: center;
+    gap: 0.3rem;
     padding: 0.35rem 0.75rem;
     border-radius: 4px;
     background: #efe4cd;
     border: 1px solid var(--primary-lighter);
     color: var(--primary-dark);
+    font-family: inherit;
     font-size: 0.85rem;
     font-weight: 600;
+    line-height: inherit;
     text-decoration: none;
+    cursor: pointer;
     box-shadow: 0 2px 0 var(--primary-lighter);
     transition:
         background 0.15s,
         box-shadow 0.1s,
         transform 0.1s;
 }
-.event-links a:hover {
+.event-links :is(a, button):hover {
     background: #e6d6b4;
 }
-.event-links a:active {
+.event-links :is(a, button):active {
     box-shadow: 0 0 0 var(--primary-lighter);
     transform: translateY(2px);
 }
