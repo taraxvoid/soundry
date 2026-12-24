@@ -15,3 +15,11 @@ test('the invalid signup form has no axe violations', async ({ page }) => {
     const results = await new AxeBuilder({ page }).analyze()
     expect(results.violations).toEqual([])
 })
+
+test('an event permalink page has no axe violations', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2030-01-01T12:00:00'))
+    await page.goto('/events/2027-01-08-gameboy-loops-soundry/')
+    await expect(page.locator('#past-event-message')).toBeVisible()
+    const results = await new AxeBuilder({ page }).analyze()
+    expect(results.violations).toEqual([])
+})

@@ -1,30 +1,13 @@
 ---
 import { getCollection } from 'astro:content'
 import { Icon } from 'astro-icon/components'
+import EventCard from './EventCard.astro'
 import EventSubscribe from './EventSubscribe.astro'
 
 const allEvents = await getCollection('events')
 const sortedEvents = allEvents.sort((a, b) =>
     a.data.date.localeCompare(b.data.date),
 )
-
-const formatDate = (dateStr: string) => {
-    const date = new Date(`${dateStr}T12:00:00`)
-    return date.toLocaleDateString('en-US', {
-        weekday: 'short',
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-    })
-}
-
-const formatTime = (time: string) => {
-    const [hours, minutes] = time.split(':')
-    const hour = parseInt(hours, 10)
-    const ampm = hour >= 12 ? 'PM' : 'AM'
-    const displayHour = hour > 12 ? hour - 12 : hour === 0 ? 12 : hour
-    return `${displayHour}:${minutes} ${ampm}`
-}
 ---
 
 <section class="section events-section" id="events">
@@ -41,52 +24,7 @@ const formatTime = (time: string) => {
     {
       sortedEvents.length > 0 && (
         <div class="events-grid" id="events-grid">
-          {sortedEvents.map((event) => (
-            <article class="event-card" data-event-date={event.data.date}>
-              <div class="flex-card-inner">
-                {event.data.image && (
-                  <img
-                    src={event.data.image}
-                    alt={event.data.title}
-                    class="event-image"
-                  />
-                )}
-                <div>
-                  <div class="event-header">
-                    <h3 class="event-title">{event.data.title}</h3>
-                  </div>
-                  <span class="event-date-badge">
-                    {formatDate(event.data.date)}
-                  </span>
-                  <div class="event-details">
-                    <span><Icon name="fa7-solid:clock" class="icon" aria-hidden="true" /> {formatTime(event.data.time)}</span>
-                    <span><Icon name="fa7-solid:location-dot" class="icon" aria-hidden="true" /> {event.data.location}</span>
-                    {event.data.price !== '0' && (
-                      <span><Icon name="fa7-solid:dollar-sign" class="icon" aria-hidden="true" /> ${event.data.price}</span>
-                    )}
-                    {event.data.price === '0' && <span><Icon name="fa7-solid:dollar-sign" class="icon" aria-hidden="true" /> Free</span>}
-                  </div>
-                  {event.data.description && (
-                    <p class="event-description">{event.data.description}</p>
-                  )}
-                  <div class="event-links">
-                    <a href={`/events/${event.id}.ics`}>
-                      <Icon name="fa7-solid:calendar" class="icon" aria-hidden="true" /> Add to Calendar
-                    </a>
-                    {event.data.rsvpLink && (
-                      <a
-                        href={event.data.rsvpLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        Learn More / RSVP →
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </article>
-          ))}
+          {sortedEvents.map((event) => <EventCard event={event} />)}
         </div>
       )
     }
@@ -94,9 +32,9 @@ const formatTime = (time: string) => {
 </section>
 
 <script>
-  import { isEventPast } from '../utils/eventVisibility'
+  import { isEventPast, todayInOmaha } from '../utils/eventVisibility'
 
-  const todayStr = new Date().toISOString().split('T')[0]
+  const todayStr = todayInOmaha()
   const grid = document.getElementById('events-grid')
   const noEventsMessage = document.getElementById('no-events-message')
 
@@ -109,29 +47,3 @@ const formatTime = (time: string) => {
 
   noEventsMessage?.toggleAttribute('hidden', visibleCount > 0)
 </script>
-
-<style>
-  .flex-card-inner {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-  .event-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-    margin-bottom: 0.25rem;
-  }
-  .event-image {
-    display: block;
-    width: 100%;
-    height: auto;
-    object-fit: contain;
-    border-radius: 4px;
-  }
-  .event-card[hidden] {
-    display: none !important;
-  }
-</style>

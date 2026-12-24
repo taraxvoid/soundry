@@ -1,0 +1,94 @@
+---
+import type { CollectionEntry } from 'astro:content'
+import { Icon } from 'astro-icon/components'
+import { formatDate, formatTime } from '../utils/eventFormat'
+import ShareButton from './ShareButton.astro'
+
+interface Props {
+    event: CollectionEntry<'events'>
+    // On the event's own page the title is the page heading, not a link
+    standalone?: boolean
+}
+
+const { event, standalone = false } = Astro.props
+const permalink = `/events/${event.id}/`
+---
+
+<article class="event-card" data-event-date={event.data.date}>
+  {event.data.image && (
+    <img
+      src={event.data.image}
+      alt={event.data.title}
+      class="event-image"
+    />
+  )}
+  <div class="event-body">
+    {standalone ? (
+      <h1 class="event-title">{event.data.title}</h1>
+    ) : (
+      <h3 class="event-title"><a href={permalink}>{event.data.title}</a></h3>
+    )}
+    <span class="event-date-badge">
+      {formatDate(event.data.date)}
+    </span>
+    <div class="event-details">
+      <span><Icon name="fa7-solid:clock" class="icon" aria-hidden="true" /> {formatTime(event.data.time)}</span>
+      <span><Icon name="fa7-solid:location-dot" class="icon" aria-hidden="true" /> {event.data.location}</span>
+      <span><Icon name="fa7-solid:dollar-sign" class="icon" aria-hidden="true" /> {event.data.price === '0' ? 'Free' : `$${event.data.price}`}</span>
+    </div>
+    {event.data.description && (
+      <p class="event-description">{event.data.description}</p>
+    )}
+    <div class="event-links">
+      <a href={`/events/${event.id}.ics`}>
+        <Icon name="fa7-solid:calendar" class="icon" aria-hidden="true" /> Add to Calendar
+      </a>
+      <ShareButton path={permalink} title={event.data.title} />
+      {event.data.rsvpLink && (
+        <a
+          href={event.data.rsvpLink}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Learn More / RSVP
+        </a>
+      )}
+    </div>
+  </div>
+</article>
+
+<style>
+  /* Cards in a grid row share a height: the body fills it so the action bar
+     sits at the bottom */
+  .event-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .event-card[hidden] {
+    display: none !important;
+  }
+  .event-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    border-radius: 4px;
+  }
+  .event-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .event-title a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .event-title a:hover {
+    text-decoration: underline;
+  }
+  h1.event-title {
+    font-size: 1.75rem;
+  }
+</style>
