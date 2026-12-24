@@ -127,8 +127,13 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY as
 
   // Turnstile: rendered explicitly so this form keeps
   // its widget ID and can reset exactly that widget after each attempt.
+  // It stays hidden unless Cloudflare needs the visitor to click it.
   type TurnstileApi = {
-    render(container: HTMLElement, options: { sitekey: string; action: string }): string
+    render(
+      container: HTMLElement,
+      options: { sitekey: string; action: string; appearance: 'interaction-only' },
+    ): string
+    getResponse(widgetId: string): string | undefined
     reset(widgetId: string): void
   }
   const turnstileWindow = window as Window & { turnstile?: TurnstileApi }
@@ -138,7 +143,23 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY as
   const renderWidget = () => {
     const { sitekey, action } = turnstileContainer?.dataset ?? {}
     if (!turnstileContainer || !turnstileWindow.turnstile || !sitekey || !action) return
-    signupWidgetId = turnstileWindow.turnstile.render(turnstileContainer, { sitekey, action })
+    signupWidgetId = turnstileWindow.turnstile.render(turnstileContainer, {
+      sitekey,
+      action,
+      appearance: 'interaction-only',
+    })
+  }
+
+  // With the widget hidden, a quick submit can beat the token, so wait for it.
+  // On timeout the post goes out anyway and the Worker refuses it.
+  const waitForToken = async () => {
+    if (!turnstileContainer) return
+    const deadline = Date.now() + 30_000
+    while (Date.now() < deadline) {
+      if (signupWidgetId !== undefined && turnstileWindow.turnstile?.getResponse(signupWidgetId))
+        return
+      await new Promise((resolve) => setTimeout(resolve, 100))
+    }
   }
 
   if (turnstileContainer) {
@@ -163,6 +184,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY as
     messageDiv.className = 'signup-message'
 
     try {
+      await waitForToken()
       const formData = new FormData(form)
       const response = await fetch('/api/signup', {
         method: 'POST',
