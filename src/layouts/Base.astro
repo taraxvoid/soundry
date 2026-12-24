@@ -10,7 +10,7 @@ import { keyColorClass } from '../utils/keyColors'
 interface Props {
     title?: string
     description?: string
-    // Link-preview image; the site icon when there is none
+    // Link-preview image; the site icon when missing or empty
     image?: string
 }
 
@@ -22,7 +22,7 @@ const {
 
 // Link previews need absolute URLs; Astro.site is the primary domain
 const pageUrl = new URL(Astro.url.pathname, Astro.site)
-const imageUrl = new URL(image ?? '/android-chrome-512x512.png', Astro.site)
+const imageUrl = new URL(image || '/android-chrome-512x512.png', Astro.site)
 
 const year = new Date().getFullYear()
 
