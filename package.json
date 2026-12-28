@@ -57,7 +57,7 @@
     "devDependencies": {
         "@astrojs/check": "^0.9.12",
         "@axe-core/playwright": "^4.13.0",
-        "@biomejs/biome": "^2.6.9",
+        "@biomejs/biome": "^2.6.12",
         "@lizenz/checker": "^0.0.2",
         "@playwright/test": "^1.63.0",
         "@resvg/resvg-js": "^2.6.2",
