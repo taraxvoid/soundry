@@ -80,6 +80,17 @@ describe('generateEventICS', () => {
         expect(ics).toContain('DTEND;TZID=America/Chicago:20260612T213000')
     })
 
+    test.each([
+        ['2026-06-12', '22:30', '20260613T000000'],
+        ['2026-12-31', '23:15', '20270101T004500'],
+    ])(
+        'default endTime for %s %s rolls over to the next day',
+        (date, time, end) => {
+            const ics = generateEventICS({ ...baseEvent, date, time }, 'e')
+            expect(ics).toContain(`DTEND;TZID=America/Chicago:${end}`)
+        },
+    )
+
     test('revision appears as SEQUENCE', () => {
         const ics = generateEventICS({ ...baseEvent, revision: 3 }, 'e')
         expect(ics).toContain('SEQUENCE:3')
