@@ -43,7 +43,12 @@ collections:
       extension: yaml
       format: yaml
       fields:
-          - { name: title, label: Title, widget: string }
+          - {
+                name: title,
+                label: Title,
+                widget: string,
+                pattern: ["\\S", "Can't be only spaces"],
+            }
           - name: date
             label: Date
             widget: datetime
@@ -71,10 +76,20 @@ collections:
                         "^([01][0-9]|2[0-3]):[0-5][0-9]$",
                         "Use 24h HH:MM format, e.g. 19:30",
                     ],
-                hint: "24h format, e.g. 19:30 - defaults to 90 min after start if omitted",
+                hint: "24h format, e.g. 19:30 - defaults to 90 min after start if omitted. Must be later than the start time, same day",
             }
-          - { name: location, label: Location, widget: string }
-          - { name: description, label: Description, widget: text }
+          - {
+                name: location,
+                label: Location,
+                widget: string,
+                pattern: ["\\S", "Can't be only spaces"],
+            }
+          - {
+                name: description,
+                label: Description,
+                widget: text,
+                pattern: ["\\S", "Can't be only spaces"],
+            }
           - {
                 name: price,
                 label: Price,
@@ -93,4 +108,10 @@ collections:
                 label: RSVP / More Info URL,
                 widget: string,
                 required: false,
+                pattern:
+                    [
+                        "^https?://[^ ]+[.][^ ]+$",
+                        "Use a full link, e.g. https://example.com/tickets",
+                    ],
+                hint: "Full link starting with https://, or leave blank",
             }
