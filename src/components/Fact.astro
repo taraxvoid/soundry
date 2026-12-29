@@ -1,0 +1,25 @@
+---
+import { isPlaceholder } from '../data/funders'
+
+// One value from src/data/funders.ts, highlighted while it is a placeholder
+interface Props {
+    value: string
+}
+
+const { value } = Astro.props
+---
+
+{isPlaceholder(value) ? <mark class="placeholder">{value}</mark> : value}
+
+<style>
+  .placeholder {
+    margin: 0 0.1em;
+    padding: 0 0.2em;
+    background: var(--brass);
+    color: var(--dark);
+    border: 2px dashed var(--dark);
+    font-family: var(--font-body);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+</style>

@@ -183,6 +183,25 @@ test('shows all events when every event is in the future', async ({ page }) => {
     )
 })
 
+test('the footer links to the funder page, which fits a phone screen', async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 375, height: 812 })
+    await page.goto('/')
+    await page
+        .locator('footer')
+        .getByRole('link', { name: 'For funders' })
+        .click()
+    await expect(page).toHaveURL(/\/grants\/$/)
+    await expect(page.locator('h1')).toHaveText(/^Fund free/)
+    await expect(page.locator('#workshops li a')).toHaveCount(4)
+
+    const overflow = await page.evaluate(
+        () => document.scrollingElement.scrollWidth > window.innerWidth,
+    )
+    expect(overflow).toBe(false)
+})
+
 test('email signup form requires an email address', async ({ page }) => {
     await page.goto('/')
     const form = page.locator('#signup-form')
