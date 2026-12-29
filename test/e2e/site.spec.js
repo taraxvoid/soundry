@@ -193,7 +193,7 @@ test('the footer links to the funder page, which fits a phone screen', async ({
         .getByRole('link', { name: 'For funders' })
         .click()
     await expect(page).toHaveURL(/\/grants\/$/)
-    await expect(page.locator('h1')).toHaveText(/^Fund free/)
+    await expect(page.locator('h1')).toHaveText(/^Fund experimental/)
     await expect(page.locator('#workshops li a')).toHaveCount(4)
 
     const overflow = await page.evaluate(

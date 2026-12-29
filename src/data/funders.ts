@@ -3,9 +3,12 @@
 // until it is replaced with the real thing, without brackets.
 
 export const facts = {
-    startYear: '[start year]',
-    years: '[years]',
-    workshops: '[workshops]',
+    // Soundry began in 2015 around local music festivals; the monthly
+    // workshops began in 2018, and the workshop count is the total since then
+    startYear: '2015',
+    workshopsSince: '2018',
+    years: '11+',
+    workshops: '100+',
     participants: '[participants]',
     asOf: '[month and year these were counted]',
     legalStatus: '[nonprofit status and EIN]',
