@@ -79,8 +79,12 @@ collections:
                 name: price,
                 label: Price,
                 widget: string,
-                required: false,
-                hint: "Use 0 for free events",
+                pattern:
+                    [
+                        "^[0-9]+([.][0-9]+)?$",
+                        "Use a number only, e.g. 10 (0 for free events)",
+                    ],
+                hint: "Number only, no $ sign. Use 0 for free events",
                 default: "0",
             }
           - { name: image, label: Event Image, widget: image, required: false }

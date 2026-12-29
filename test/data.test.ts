@@ -8,6 +8,8 @@ import { TIME_RE } from '../src/utils/times'
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const ROOT = join(__dirname, '..')
 const EVENTS_DIR = join(ROOT, 'src', 'content', 'events')
+const CMS_CONFIG = join(ROOT, 'public', 'admin', 'config.yml')
+const PRICE_RE = /^\d+(\.\d+)?$/
 
 describe('events', () => {
     const files = readdirSync(EVENTS_DIR).filter((f) => f.endsWith('.yaml'))
@@ -66,8 +68,36 @@ describe('events', () => {
 
             test('price is a numeric string if present', () => {
                 if (data.price === undefined) return
-                expect(String(data.price)).toMatch(/^\d+(\.\d+)?$/)
+                expect(String(data.price)).toMatch(PRICE_RE)
             })
         })
     }
+})
+
+// The CMS has to reject what the event checks above reject, or an editor's
+// entry saves fine and then fails CI
+describe('CMS price field', () => {
+    const { collections } = parseYaml(readFileSync(CMS_CONFIG, 'utf8'))
+    const price = collections
+        .find((c: { name: string }) => c.name === 'events')
+        .fields.find((f: { name: string }) => f.name === 'price')
+    const cmsPattern = new RegExp(price.pattern?.[0])
+
+    // Decap skips the pattern when an optional field is blank
+    test('cannot be left blank', () => {
+        expect(price.required).not.toBe(false)
+    })
+
+    test.each(['0', '10', '12.50'])('accepts %s', (value) => {
+        expect(value).toMatch(PRICE_RE)
+        expect(value).toMatch(cmsPattern)
+    })
+
+    test.each(['FREE', 'free', '$10', '10 dollars', '5-10', '10.', ''])(
+        'rejects "%s"',
+        (value) => {
+            expect(value).not.toMatch(PRICE_RE)
+            expect(value).not.toMatch(cmsPattern)
+        },
+    )
 })
