@@ -7,6 +7,12 @@ test('/ has no axe violations', async ({ page }) => {
     expect(results.violations).toEqual([])
 })
 
+test('/grants/ has no axe violations', async ({ page }) => {
+    await page.goto('/grants/')
+    const results = await new AxeBuilder({ page }).analyze()
+    expect(results.violations).toEqual([])
+})
+
 test('the invalid signup form has no axe violations', async ({ page }) => {
     await page.goto('/')
     await page.locator('#signup-submit').click()

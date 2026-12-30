@@ -37,11 +37,11 @@ describe('generateFeedICS', () => {
         expect(ics).toContain('$10 admission')
     })
 
-    test('free event description says Free admission', () => {
+    test('free event description says Free/PWYC admission', () => {
         const ics = generateFeedICS([
             { data: { ...baseEvent, price: '0' }, id: 'free' },
         ])
-        expect(ics).toContain('Free admission')
+        expect(ics).toContain('Free/PWYC admission')
     })
 
     test('CRLF line endings throughout', () => {

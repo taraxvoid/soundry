@@ -1,0 +1,317 @@
+---
+import { getCollection } from 'astro:content'
+import Fact from '../components/Fact.astro'
+import { costs, facts, isPlaceholder, quotes } from '../data/funders'
+import Base from '../layouts/Base.astro'
+import { formatDate } from '../utils/eventFormat'
+
+// A range of what Soundry does: building, electronics, guests, games
+const FEATURED_EVENTS = [
+    '2026-07-28-make-your-own-rain-sticks',
+    '2026-09-18-evening-with-tob-modular-synthesis-101',
+    '2026-11-13-invented-instruments-w-jay-kreimer',
+    '2027-01-08-gameboy-loops-soundry',
+]
+const featured = (await getCollection('events'))
+    .filter((event) => FEATURED_EVENTS.includes(event.id))
+    .sort((a, b) => a.data.date.localeCompare(b.data.date))
+
+const stats = [
+    {
+        value: facts.years,
+        label: `years of experimental music programming, since ${facts.startYear}`,
+    },
+    {
+        value: facts.workshops,
+        label: `workshops and events in total since ${facts.workshopsSince}`,
+    },
+    { value: facts.participants, label: 'participant engagements' },
+    { value: 'PWYC', label: 'every event is pay-what-you-can' },
+]
+---
+
+<Base
+  title="For Funders - Soundry"
+  description="Fund pay-what-you-can experimental music workshops in Omaha: what Soundry does, who it reaches, and what your support pays for."
+>
+  <section class="section hero-section" id="grants-hero">
+    <div class="section-inner">
+      <h1>Fund experimental music workshops in Omaha</h1>
+      <p>
+        Soundry runs monthly workshops where people of all ages build instruments, improvise, and
+        learn to listen. There have been <Fact value={facts.workshops} /> workshops and events in
+        total since <Fact value={facts.workshopsSince} />. They're pay-what-you-can, and your
+        support pays for the next ones.
+      </p>
+      <p class="hero-action">
+        <a href="#contact" class="btn-hero-primary">Talk to us about funding</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="section funders-section" id="reach">
+    <div class="section-inner">
+      <h2>Soundry so far</h2>
+      <p>
+        Soundry began in <Fact value={facts.startYear} /> around local music festivals, and has run
+        monthly workshops since <Fact value={facts.workshopsSince} />. Alongside them, founder Stacey
+        Barelos supports, collaborates with, and takes part in Omaha's wider experimental music
+        scene, including the South Omaha DIY space Project Project.
+      </p>
+      <dl class="stats">
+        {stats.map(({ value, label }) => (
+          <div class="stat">
+            <dt>{label}</dt>
+            <dd><Fact value={value} /></dd>
+          </div>
+        ))}
+      </dl>
+      <p class="as-of">Counted as of <Fact value={facts.asOf} />.</p>
+    </div>
+  </section>
+
+  <section class="section funders-section funders-section--alt" id="impact">
+    <div class="section-inner">
+      <h2>What people find here</h2>
+      <div class="columns">
+        <div>
+          <h3>A place to experiment</h3>
+          <p>People can try things and take risks without already being established artists.</p>
+        </div>
+        <div>
+          <h3>A creative community</h3>
+          <p>
+            Soundry is a way in for people who are new to Omaha, or who want a creative community
+            outside the city's larger institutions.
+          </p>
+        </div>
+        <div>
+          <h3>A creative voice</h3>
+          <p>Many participants go on to make their own music, start projects, and perform.</p>
+        </div>
+      </div>
+      <div class="quotes">
+        {quotes.map(({ text, name }) => (
+          <figure>
+            <blockquote>
+              {isPlaceholder(text) ? <Fact value={text} /> : <>&ldquo;{text}&rdquo;</>}
+            </blockquote>
+            <figcaption><Fact value={name} /></figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section funders-section" id="workshops">
+    <div class="section-inner">
+      <h2>What happens at a workshop</h2>
+      <p>
+        Workshops cover instrument building, deep listening, improvisation, and DIY music
+        technology. They're currently held at The Church / Art House in South Omaha. A few from the
+        2026-27 calendar:
+      </p>
+      <ul class="workshops">
+        {featured.map((event) => (
+          <li>
+            <a href={`/events/${event.id}/`}>{event.data.title}</a>
+            <span class="workshop-date">{formatDate(event.data.date)}</span>
+            <p>{event.data.description}</p>
+          </li>
+        ))}
+      </ul>
+      <p>
+        Featured guest artists include composer and performer Pamela Z, improviser and sound artist
+        Dereck Higgins, instrument inventor Jay Kreimer, and electronic musician Alexa Deka, along
+        with many other Omaha and regional artists.
+      </p>
+    </div>
+  </section>
+
+  <section class="section funders-section funders-section--alt" id="support">
+    <div class="section-inner">
+      <h2>What your support pays for</h2>
+      <dl class="costs">
+        {costs.map(({ amount, covers }) => (
+          <div>
+            <dt><Fact value={amount} /></dt>
+            <dd><Fact value={covers} /></dd>
+          </div>
+        ))}
+      </dl>
+      <p><strong>Current goal:</strong> <Fact value={facts.goal} /></p>
+    </div>
+  </section>
+
+  <section class="section funders-section" id="leadership">
+    <div class="section-inner">
+      <h2>Who runs it</h2>
+      <p>
+        Dr. Stacey Barelos founded Soundry and directs it. She is a sound artist, composer,
+        performer, and educator whose music has been performed on five continents. She holds a DMA
+        from the University of Wisconsin-Madison, teaches music theory at the University of Nebraska
+        at Omaha, and has been a certified Deep Listening facilitator since 2021.
+      </p>
+      <p>
+        Her work has been supported by a 2023 Bemis Community Arts Grant and a 2024 Fortuna Grant,
+        and featured on Nebraska Public Media's <em>What If</em>. Read more at <a
+          href="https://staceybarelos.com/about/"
+          target="_blank"
+          rel="noopener noreferrer">staceybarelos.com</a
+        >.
+      </p>
+      <p><strong>Soundry's funders and partners:</strong> <Fact value={facts.funders} /></p>
+      <p><strong>Legal status:</strong> <Fact value={facts.legalStatus} /></p>
+    </div>
+  </section>
+
+  <section class="section donate-section" id="contact">
+    <div class="section-inner contact">
+      <h2>Talk to us</h2>
+      <p>
+        For grant inquiries or program documentation, e-mail <Fact value={facts.contactName} /> at{' '}
+        {
+          isPlaceholder(facts.contactEmail) ? (
+            <Fact value={facts.contactEmail} />
+          ) : (
+            <a href={`mailto:${facts.contactEmail}`}>{facts.contactEmail}</a>
+          )
+        }.
+      </p>
+      <p>
+        To see the work first, <a href="/#events">come to a workshop</a>.
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero-section h1 {
+    line-height: 1.15;
+  }
+  .hero-section .hero-action {
+    margin-block: 1.5rem 0.75rem;
+    opacity: 1;
+  }
+
+  .funders-section {
+    background: var(--white);
+  }
+  .funders-section--alt {
+    background: var(--cream);
+  }
+  .funders-section h2 {
+    font-size: 1.75rem;
+    color: var(--primary-dark);
+    margin: 0 0 1rem;
+  }
+  .funders-section h3 {
+    font-size: 1.15rem;
+    margin: 0 0 0.5rem;
+  }
+  .funders-section p {
+    line-height: 1.6;
+    max-width: 45rem;
+    margin: 0 0 1rem;
+  }
+  .funders-section a {
+    color: var(--primary-dark);
+  }
+
+  .stats,
+  .columns,
+  .quotes {
+    display: grid;
+    gap: 1.5rem;
+    margin: 0 0 1rem;
+  }
+  .stats {
+    margin-top: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  }
+  .columns,
+  .quotes {
+    grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  }
+
+  /* Number above its label, with the label first in the markup */
+  .stat {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 0.25rem;
+  }
+  .stat dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 2rem;
+    line-height: 1.2;
+    color: var(--primary-dark);
+  }
+  .as-of {
+    font-size: 0.95rem;
+  }
+
+  .quotes figure {
+    margin: 0;
+    padding-left: 1rem;
+    border-left: 4px solid var(--primary-dark);
+  }
+  .quotes blockquote {
+    margin: 0 0 0.5rem;
+    font-size: 1.1rem;
+    line-height: 1.6;
+  }
+
+  .workshops {
+    list-style: none;
+    margin: 0 0 1.5rem;
+    padding: 0;
+  }
+  .workshops li {
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--light-cream);
+  }
+  .workshops a {
+    font-weight: 700;
+    margin-right: 0.5rem;
+  }
+  .workshop-date {
+    font-size: 0.95rem;
+  }
+  .workshops p {
+    margin: 0.25rem 0 0;
+  }
+
+  .costs {
+    max-width: 45rem;
+    margin: 0 0 1.5rem;
+  }
+  .costs div {
+    display: grid;
+    grid-template-columns: minmax(8rem, 1fr) 3fr;
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--primary-lighter);
+    line-height: 1.6;
+  }
+  .costs dt {
+    font-weight: 700;
+  }
+  .costs dd {
+    margin: 0;
+  }
+
+  .contact h2 {
+    font-size: 2rem;
+    margin: 0 0 1rem;
+  }
+  .contact p {
+    line-height: 1.6;
+    max-width: 45rem;
+    margin: 0 0 1rem;
+  }
+  .contact a {
+    color: var(--white);
+  }
+</style>

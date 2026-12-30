@@ -42,6 +42,7 @@ Static site built with **Astro**, deployed to a Cloudflare Worker (`soundryomaha
 ### Pages
 
 - `/` - home page: about/hero, events calendar, email signup, donation, booking
+- `/grants/` - the pitch to funders, linked from the footer; its numbers, quotes and contact details live in `src/data/funders.ts`
 - `/events/<id>/` - shareable permalink for one event, with link-preview (Open Graph) tags; event cards link here and their Share button shares it
 - `/events/<id>.ics` - single-event calendar file
 - `/events.ics` - iCal feed for calendar subscriptions
