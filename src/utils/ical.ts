@@ -33,7 +33,7 @@ function buildVEvent(data: EventData, slug: string): string {
         ? formatICSTime(data.endTime)
         : addNinetyMinutes(data.time)
     const priceNote =
-        data.price === '0' ? 'Free admission' : `$${data.price} admission`
+        data.price === '0' ? 'Free/PWYC admission' : `$${data.price} admission`
     const desc = [data.description, priceNote].join(' | ').replace(/\n/g, '\\n')
 
     return [

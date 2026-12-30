@@ -34,7 +34,7 @@ const permalink = `/events/${event.id}/`
     <div class="event-details">
       <span><Icon name="fa7-solid:clock" class="icon" aria-hidden="true" /> {formatTime(event.data.time)}</span>
       <span><Icon name="fa7-solid:location-dot" class="icon" aria-hidden="true" /> {event.data.location}</span>
-      <span><Icon name="fa7-solid:dollar-sign" class="icon" aria-hidden="true" /> {event.data.price === '0' ? 'Free' : `$${event.data.price}`}</span>
+      <span><Icon name="fa7-solid:dollar-sign" class="icon" aria-hidden="true" /> {event.data.price === '0' ? 'Free/PWYC' : `$${event.data.price}`}</span>
     </div>
     {event.data.description && (
       <p class="event-description">{event.data.description}</p>
