@@ -14,12 +14,12 @@ function formatICSTime(time: string): string {
     return `${h.padStart(2, '0')}${m.padStart(2, '0')}00`
 }
 
-function addNinetyMinutes(time: string): string {
-    const [h, m] = time.split(':').map(Number)
-    const totalMins = h * 60 + m + 90
-    const newH = Math.floor(totalMins / 60) % 24
-    const newM = totalMins % 60
-    return `${String(newH).padStart(2, '0')}${String(newM).padStart(2, '0')}00`
+// Date and time together, since a late event's default end is the next day.
+// UTC here is only for the arithmetic: the result is still Omaha local time.
+function ninetyMinutesAfter(date: string, time: string): string {
+    const end = new Date(`${date}T${time}:00Z`)
+    end.setUTCMinutes(end.getUTCMinutes() + 90)
+    return end.toISOString().slice(0, 19).replace(/[-:]/g, '')
 }
 
 function stamp(): string {
@@ -29,9 +29,9 @@ function stamp(): string {
 function buildVEvent(data: EventData, slug: string): string {
     const dateStr = data.date.replace(/-/g, '')
     const startTime = formatICSTime(data.time)
-    const endTime = data.endTime
-        ? formatICSTime(data.endTime)
-        : addNinetyMinutes(data.time)
+    const end = data.endTime
+        ? `${dateStr}T${formatICSTime(data.endTime)}`
+        : ninetyMinutesAfter(data.date, data.time)
     const priceNote =
         data.price === '0' ? 'Free admission' : `$${data.price} admission`
     const desc = [data.description, priceNote].join(' | ').replace(/\n/g, '\\n')
@@ -41,7 +41,7 @@ function buildVEvent(data: EventData, slug: string): string {
         `UID:${slug}@soundryomaha.org`,
         `DTSTAMP:${stamp()}`,
         `DTSTART;TZID=America/Chicago:${dateStr}T${startTime}`,
-        `DTEND;TZID=America/Chicago:${dateStr}T${endTime}`,
+        `DTEND;TZID=America/Chicago:${end}`,
         `SUMMARY:Soundry - ${data.title}`,
         `DESCRIPTION:${desc}`,
         `LOCATION:${data.location}`,
